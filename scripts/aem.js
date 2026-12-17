@@ -20,7 +20,7 @@ function sampleRUM(checkpoint, data) {
 			sampleRUM.enhance = () => {
 			};
 			const params = new URLSearchParams(window.location.search);
-			const {currentScript} = document;
+			const { currentScript } = document;
 			const rate = params.get('rum')
 				|| window.SAMPLE_PAGEVIEWS_AT_RATE
 				|| params.get('optel')
@@ -47,30 +47,30 @@ function sampleRUM(checkpoint, data) {
 			};
 			if (isSelected) {
 				const dataFromErrorObj = (error) => {
-					const errData = {source: 'undefined error'};
+					const errData = { source: 'undefined error' };
 					try {
 						errData.target = error.toString();
 						if (error.stack) {
 							errData.source = error.stack
-							.split('\n')
-							.filter((line) => line.match(/https?:\/\//))
-							.shift()
-							.replace(/at ([^ ]+) \((.+)\)/, '$1@$2')
-							.replace(/ at /, '@')
-							.trim();
+								.split('\n')
+								.filter((line) => line.match(/https?:\/\//))
+								.shift()
+								.replace(/at ([^ ]+) \((.+)\)/, '$1@$2')
+								.replace(/ at /, '@')
+								.trim();
 						}
-					} catch ( err ) {
+					} catch (err) {
 						/* error structure was not as expected */
 					}
 					return errData;
 				};
 
-				window.addEventListener('error', ({error}) => {
+				window.addEventListener('error', ({ error }) => {
 					const errData = dataFromErrorObj(error);
 					sampleRUM('error', errData);
 				});
 
-				window.addEventListener('unhandledrejection', ({reason}) => {
+				window.addEventListener('unhandledrejection', ({ reason }) => {
 					let errData = {
 						source: 'Unhandled Rejection',
 						target: reason || 'Unknown',
@@ -106,12 +106,12 @@ function sampleRUM(checkpoint, data) {
 					const urlParams = window.RUM_PARAMS
 						? new URLSearchParams(window.RUM_PARAMS).toString() || ''
 						: '';
-					const {href: url, origin} = new URL(
+					const { href: url, origin } = new URL(
 						`.rum/${weight}${urlParams ? `?${urlParams}` : ''}`,
 						sampleRUM.collectBaseURL,
 					);
 					const body = origin === window.location.origin
-						? new Blob([rumData], {type: 'application/json'})
+						? new Blob([rumData], { type: 'application/json' })
 						: rumData;
 					navigator.sendBeacon(url, body);
 					// eslint-disable-next-line no-console
@@ -122,7 +122,7 @@ function sampleRUM(checkpoint, data) {
 				sampleRUM.enhance = () => {
 					// only enhance once
 					if (document.querySelector('script[src*="rum-enhancer"]')) return;
-					const {enhancerVersion, enhancerHash} = sampleRUM.enhancerContext || {};
+					const { enhancerVersion, enhancerHash } = sampleRUM.enhancerContext || {};
 					const script = document.createElement('script');
 					if (enhancerHash) {
 						script.integrity = enhancerHash;
@@ -142,8 +142,8 @@ function sampleRUM(checkpoint, data) {
 		if (window.hlx.rum && window.hlx.rum.isSelected && checkpoint) {
 			window.hlx.rum.collector(checkpoint, data, timeShift());
 		}
-		document.dispatchEvent(new CustomEvent('rum', {detail: {checkpoint, data}}));
-	} catch ( error ) {
+		document.dispatchEvent(new CustomEvent('rum', { detail: { checkpoint, data } }));
+	} catch (error) {
 		// something went awry
 	}
 }
@@ -162,7 +162,7 @@ function setup() {
 	if (scriptEl) {
 		try {
 			[window.hlx.codeBasePath] = new URL(scriptEl.src).pathname.split('/scripts/scripts.js');
-		} catch ( error ) {
+		} catch (error) {
 			// eslint-disable-next-line no-console
 			console.log(error);
 		}
@@ -187,10 +187,10 @@ function init() {
 function toClassName(name) {
 	return typeof name === 'string'
 		? name
-		.toLowerCase()
-		.replace(/[^0-9a-z]/gi, '-')
-		.replace(/-+/g, '-')
-		.replace(/^-|-$/g, '')
+			.toLowerCase()
+			.replace(/[^0-9a-z]/gi, '-')
+			.replace(/-+/g, '-')
+			.replace(/^-|-$/g, '')
 		: '';
 }
 
@@ -278,7 +278,7 @@ async function loadScript(src, attrs) {
 			script.src = src;
 			if (attrs) {
 				// eslint-disable-next-line no-restricted-syntax, guard-for-in
-				for ( const attr in attrs ) {
+				for (const attr in attrs) {
 					script.setAttribute(attr, attrs[attr]);
 				}
 			}
@@ -300,8 +300,8 @@ async function loadScript(src, attrs) {
 function getMetadata(name, doc = document) {
 	const attr = name && name.includes(':') ? 'property' : 'name';
 	const meta = [...doc.head.querySelectorAll(`meta[${attr}="${name}"]`)]
-	.map((m) => m.content)
-	.join(', ');
+		.map((m) => m.content)
+		.join(', ');
 	return meta || '';
 }
 
@@ -317,11 +317,11 @@ function createOptimizedPicture(
 	src,
 	alt = '',
 	eager = false,
-	breakpoints = [{media: '(min-width: 600px)', width: '2000'}, {width: '750'}],
+	breakpoints = [{ media: '(min-width: 600px)', width: '2000' }, { width: '750' }],
 ) {
 	const url = !src.startsWith('http') ? new URL(src, window.location.href) : new URL(src);
 	const picture = document.createElement('picture');
-	const {origin, pathname} = url;
+	const { origin, pathname } = url;
 	const ext = pathname.split('.').pop();
 
 	// webp
@@ -427,8 +427,8 @@ function wrapTextNodes(block) {
 function decorateIcon(span, prefix = '', alt = '') {
 	if (span.hasChildNodes()) return; // already decorated
 	const iconName = Array.from(span.classList)
-	.find((c) => c.startsWith('icon-'))
-	.substring(5);
+		.find((c) => c.startsWith('icon-'))
+		.substring(5);
 	const img = document.createElement('img');
 	img.dataset.iconName = iconName;
 	img.src = `${window.hlx.codeBasePath}${prefix}/icons/${iconName}.svg`;
@@ -480,9 +480,9 @@ function decorateSections(main) {
 			Object.keys(meta).forEach((key) => {
 				if (key === 'style') {
 					const styles = meta.style
-					.split(',')
-					.filter((style) => style)
-					.map((style) => toClassName(style.trim()));
+						.split(',')
+						.filter((style) => style)
+						.map((style) => toClassName(style.trim()));
 					styles.forEach((style) => section.classList.add(style));
 				} else {
 					section.dataset[toCamelCase(key)] = meta[key];
@@ -532,19 +532,19 @@ async function loadBlock(block) {
 	const status = block.dataset.blockStatus;
 	if (status !== 'loading' && status !== 'loaded') {
 		block.dataset.blockStatus = 'loading';
-		const {blockName} = block.dataset;
+		const { blockName } = block.dataset;
 		try {
 			const cssLoaded = loadCSS(`${window.hlx.codeBasePath}/blocks/${blockName}/${blockName}.css`);
 			const decorationComplete = new Promise((resolve) => {
-				(async() => {
+				(async () => {
 					try {
 						const mod = await import(
 							`${window.hlx.codeBasePath}/blocks/${blockName}/${blockName}.js`
-							);
+						);
 						if (mod.default) {
 							await mod.default(block);
 						}
-					} catch ( error ) {
+					} catch (error) {
 						// eslint-disable-next-line no-console
 						console.error(`failed to load module for ${blockName}`, error);
 					}
@@ -552,7 +552,7 @@ async function loadBlock(block) {
 				})();
 			});
 			await Promise.all([cssLoaded, decorationComplete]);
-		} catch ( error ) {
+		} catch (error) {
 			// eslint-disable-next-line no-console
 			console.error(`failed to load block ${blockName}`, error);
 		}
@@ -638,7 +638,7 @@ async function loadSection(section, loadCallback) {
 	if (!status || status === 'initialized') {
 		section.dataset.sectionStatus = 'loading';
 		const blocks = [...section.querySelectorAll('div.block')];
-		for ( let i = 0; i < blocks.length; i += 1 ) {
+		for (let i = 0; i < blocks.length; i += 1) {
 			// eslint-disable-next-line no-await-in-loop
 			await loadBlock(blocks[i]);
 		}
@@ -655,7 +655,7 @@ async function loadSection(section, loadCallback) {
 
 async function loadSections(element) {
 	const sections = [...element.querySelectorAll('div.section')];
-	for ( let i = 0; i < sections.length; i += 1 ) {
+	for (let i = 0; i < sections.length; i += 1) {
 		// eslint-disable-next-line no-await-in-loop
 		await loadSection(sections[i]);
 		if (i === 0 && sampleRUM.enhance) {

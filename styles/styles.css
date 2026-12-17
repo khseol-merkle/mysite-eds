@@ -76,12 +76,19 @@
     --body-font-size-xs: 17px;
 
     /* heading sizes */
-    --heading-font-size-xxl: 55px;
-    --heading-font-size-xl: 44px;
-    --heading-font-size-l: 34px;
-    --heading-font-size-m: 27px;
-    --heading-font-size-s: 24px;
-    --heading-font-size-xs: 22px;
+    --heading-font-size-xxl: 44px;
+    --heading-line-height-xxl: 40px;
+    --heading-font-size-xl: 32px;
+    --heading-line-height-xl: 32px;
+    --heading-font-size-l: 28px;
+    --heading-line-height-l: 32px;
+    --heading-font-size-m: 24px;
+    --heading-line-height-m: 24px;
+    --heading-font-size-s: 20px;
+    --heading-line-height-s: 24px;
+    --heading-font-size-xs: 18px;
+    --heading-line-height-xs: 24px;
+
 
     /* nav height */
     --nav-height: 64px;
@@ -151,36 +158,38 @@ h3,
 h4,
 h5,
 h6 {
-    margin-top: 0.8em;
-    margin-bottom: 0.25em;
+    margin: 0;
     font-family: var(--heading-font-family);
-    font-weight: 600;
-    line-height: 1.25;
-    scroll-margin: 40px;
 }
 
 h1 {
     font-size: var(--heading-font-size-xxl);
+    line-height: var(--heading-line-height-xxl);
 }
 
 h2 {
     font-size: var(--heading-font-size-xl);
+    line-height: var(--heading-line-height-xl);
 }
 
 h3 {
     font-size: var(--heading-font-size-l);
+    line-height: var(--heading-line-height-l);
 }
 
 h4 {
     font-size: var(--heading-font-size-m);
+    line-height: var(--heading-line-height-m);
 }
 
 h5 {
     font-size: var(--heading-font-size-s);
+    line-height: var(--heading-line-height-s);
 }
 
 h6 {
     font-size: var(--heading-font-size-xs);
+    line-height: var(--heading-line-height-xs);
 }
 
 p,
@@ -189,8 +198,7 @@ ol,
 ul,
 pre,
 blockquote {
-    margin-top: 0.8em;
-    margin-bottom: 0.25em;
+    margin: 0;
 }
 
 code,
@@ -223,6 +231,27 @@ a:any-link {
     text-decoration: none;
     overflow-wrap: break-word;
 }
+
+a:any-link::after {
+    background-color: #0391f2;
+    bottom: -4px;
+    content: "";
+    height: 2px;
+    left: 0;
+    position: absolute;
+    transform: scaleX(0);
+    transform-origin: bottom right;
+    transition: -webkit-transform .25s ease-out;
+    transition: transform .25s ease-out;
+    transition: transform .25s ease-out, -webkit-transform .25s ease-out;
+    width: 100%;
+}
+
+a:any-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: bottom left;
+}
+
 
 a:hover {
     color: var(--link-hover-color);
