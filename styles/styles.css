@@ -12,12 +12,59 @@
 
 :root {
     /* colors */
-    --background-color: white;
+    --background-color: var(--merkle-white);
     --light-color: #f8f8f8;
     --dark-color: #505050;
     --text-color: #131313;
     --link-color: #3b63fb;
     --link-hover-color: #1d3ecf;
+    
+    /* Merkle Colors Section */
+
+    /* primary colors */
+    --merkle-blue: #040e4b;
+    --merkle-red:#dd3039;
+    --merkle-white: #fff;
+    --merkle-black:#000;
+
+    /* secondary colors */
+    --merkle-blue-gulf: #041677;
+    --merkle-blue-klein: #031fa4;
+    --merkle-blue-cobalt: #0328d1;
+    --merkle-blue-sky: #0391f2;
+    --merkle-red-brick: #a72532;
+    --merkle-red-claret: #711a2b;
+
+    /* greyscale colors */
+    --merkle-dark-grey: #60607d;
+    --merkle-dark-grey-tint: #8888a1;
+    --merkle-mid-gray: #aeaebc;
+    --merkle-mid-gray-tint: #d6d6df;
+    --merkle-light-grey: #e5e5e9;
+    --merkle-light-grey-tint: #f2f2f4;
+
+    /* button and link colors */
+    --button-color-primary: var(--merkle-white);
+    --button-color-primary-hover: var(--merkle-blue-cobalt);
+    --button-text-color-primary: var(--merkle-black); /* default */
+    --button-text-color-primary-hover: var(--merkle-white); /* default */
+    --button-border-color-primary: var(--merkle-white);
+    --button-border-color-primary-hover: var(--merkle-blue-cobalt);
+    --button-color-secondary: transparent;
+    --button-color-secondary-hover: var(--merkle-red);
+    --button-text-color-secondary: var(--merkle-white); /* default */
+    --button-text-color-secondary-hover: var(--merkle-white); /* default */
+    --button-border-color-secondary: var(--merkle-red);
+    --button-border-color-secondary-hover: var(--merkle-red);
+    --link-color-primary: var(--merkle-black);
+    --link-color-secondary: var(--merkle-white);
+    --link-color-tertiary: var(--merkle-blue-sky);
+    --button-font: normal 700 1pc/1pc proxima-nova,sans-serif; /* default, starts from mobile */
+    --button-font-size-tablet: 16px;
+    --buton-font-size-desktop: 18px;
+    --buton-line-height-tablet: 16px;
+    --buton-line-height-desktop: 18px;
+
 
     /* fonts */
     --body-font-family: proxima-nova, proxima-nova-fallback, sans-serif;
