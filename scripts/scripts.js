@@ -1,5 +1,4 @@
 import {
-	buildBlock,
 	loadHeader,
 	loadFooter,
 	decorateIcons,
@@ -11,28 +10,15 @@ import {
 	loadSections,
 	loadCSS,
 } from './aem.js';
+import { decorateButtons } from '../blocks/button/button.js';
 
 /**
- * Builds hero block and prepends to main in a new section.
- * @param {Element} main The container element
- */
-function buildHeroBlock(main) {
-	const h1 = main.querySelector('h1');
-	const picture = main.querySelector('picture');
-	// eslint-disable-next-line no-bitwise
-	if (h1 && picture && (h1.compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_PRECEDING)) {
-		// Check if h1 or picture is already inside a hero block
-		if (h1.closest('.hero') || picture.closest('.hero')) {
-			return; // Don't create a duplicate hero block
-		}
-		const section = document.createElement('div');
-		section.append(buildBlock('hero', { elems: [picture, h1] }));
-		main.prepend(section);
-	}
-}
-
-/**
- * load fonts.css and set a session storage flag
+ * Loads the global fonts stylesheet (styles/fonts.css).
+ *
+ * On non-localhost hosts it also sets a "fonts-loaded" flag in sessionStorage.
+ * On later visits, loadEager reads that flag and can start loading fonts
+ * earlier, even on narrow screens. Storage errors (for example, when storage
+ * is disabled) are ignored.
  */
 async function loadFonts() {
 	await loadCSS(`${window.hlx.codeBasePath}/styles/fonts.css`);
@@ -44,98 +30,36 @@ async function loadFonts() {
 }
 
 /**
- * Builds all synthetic blocks in a container element.
- * @param {Element} main The container element
- */
-function buildAutoBlocks(main) {
-	try {
-		// auto load `*/fragments/*` references
-		const fragments = [...main.querySelectorAll('a[href*="/fragments/"]')].filter((f) => !f.closest('.fragment'));
-		if (fragments.length > 0) {
-			// eslint-disable-next-line import/no-cycle
-			import('../blocks/fragment/fragment.js').then(({ loadFragment }) => {
-				fragments.forEach(async (fragment) => {
-					try {
-						const { pathname } = new URL(fragment.href);
-						const frag = await loadFragment(pathname);
-						fragment.parentElement.replaceWith(...frag.children);
-					} catch (error) {
-						// eslint-disable-next-line no-console
-						console.error('Fragment loading failed', error);
-					}
-				});
-			});
-		}
-
-		buildHeroBlock(main);
-	} catch (error) {
-		// eslint-disable-next-line no-console
-		console.error('Auto Blocking failed', error);
-	}
-}
-
-/**
- * Decorates formatted links to style them as buttons.
- * @param {HTMLElement} main The main container element
- */
-function decorateButtons(main) {
-	main.querySelectorAll('p a[href]').forEach((a) => {
-		a.title = a.title || a.textContent;
-		const p = a.closest('p');
-		const text = a.textContent.trim();
-
-		// adding a span element to the link text to increase styling flexibility
-		// wrap the button text in a span for styling hooks
-		const textSpan = document.createElement('span');
-		textSpan.className = 'cta-text';
-		textSpan.append(...a.childNodes);
-		a.append(textSpan);
-
-		// quick structural checks
-		if (a.querySelector('img') || p.textContent.trim() !== text) return;
-
-		// skip URL display links
-		try {
-			if (new URL(a.href).href === new URL(text, window.location).href) return;
-		} catch { /* continue */ }
-
-		// require authored formatting for buttonization
-		const strong = a.closest('strong');
-		const em = a.closest('em');
-		if (!strong && !em) return;
-
-		p.className = 'button-wrapper';
-		a.className = 'button';
-		if (strong && em) { // high-impact call-to-action
-			a.classList.add('accent');
-			const outer = strong.contains(em) ? strong : em;
-			outer.replaceWith(a);
-		} else if (strong) {
-			a.classList.add('primary');
-			strong.replaceWith(a);
-		} else {
-			a.classList.add('secondary');
-			em.replaceWith(a);
-		}
-	});
-}
-
-/**
- * Decorates the main element.
+ * Decorates a container element, applying all page-level decoration steps in order.
+ *
+ * Steps, in order:
+ * 1. decorateIcons: converts icon placeholders into SVG icons.
+ * 2. decorateSections: wraps content in section elements.
+ * 3. decorateBlocks: converts authored block tables into block markup.
+ * 4. decorateButtons: styles formatted links as call-to-action buttons.
+ *
+ * Used for the page's main element and for fragments loaded into a page.
+ *
  * @param {Element} main The main element
  */
 // eslint-disable-next-line import/prefer-default-export
 export function decorateMain(main) {
 	decorateIcons(main);
-	buildAutoBlocks(main);
 	decorateSections(main);
 	decorateBlocks(main);
 	decorateButtons(main);
 }
 
 /**
- * Loads everything needed to get to LCP.
- * @param {Element} doc The container element
+ * Phase 1 of page loading (eager): loads only what is needed to reach Largest Contentful Paint.
+ *
+ * It sets the document language to English, applies the template and theme,
+ * and decorates main. It then reveals the page by adding the "appear" class to
+ * body and waits for the first section, including its first image, to load.
+ * Finally, on desktop-width screens (900px or wider), or when fonts were
+ * loaded on a previous visit, it starts loading fonts.
+ *
+ * @param {Document} doc The document to load
  */
 async function loadEager(doc) {
 	document.documentElement.lang = 'en';
@@ -158,8 +82,13 @@ async function loadEager(doc) {
 }
 
 /**
- * Loads everything that doesn't need to be delayed.
- * @param {Element} doc The container element
+ * Phase 2 of page loading (lazy): loads everything that is not needed for LCP.
+ *
+ * It loads the header, then the remaining sections. If the URL has a hash that
+ * matches an element on the page, it scrolls to that element. It then loads the
+ * footer, the non-critical lazy-styles.css, and the fonts.
+ *
+ * @param {Document} doc The document to load
  */
 async function loadLazy(doc) {
 	loadHeader(doc.querySelector('header'));
@@ -178,8 +107,11 @@ async function loadLazy(doc) {
 }
 
 /**
- * Loads everything that happens a lot later,
- * without impacting the user experience.
+ * Phase 3 of page loading (delayed): loads functionality that can wait without affecting the user.
+ *
+ * It schedules delayed.js to load 3 seconds after the page starts loading. That
+ * file holds code that should not compete with rendering, such as martech and
+ * analytics. Add new postponable work here.
  */
 function loadDelayed() {
 	// eslint-disable-next-line import/no-cycle
@@ -187,6 +119,12 @@ function loadDelayed() {
 	// load anything that can be postponed to the latest here
 }
 
+/**
+ * Entry point for the three-phase page loading sequence.
+ *
+ * Runs loadEager, then loadLazy, then loadDelayed, one after another.
+ * It is called once at the bottom of this file, when the script runs.
+ */
 async function loadPage() {
 	await loadEager(document);
 	await loadLazy(document);
