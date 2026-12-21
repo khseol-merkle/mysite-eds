@@ -13,10 +13,10 @@
 :root {
     /* colors */
     --background-color: var(--merkle-white);
-    --light-color: #f8f8f8;
-    --dark-color: #505050;
-    --text-color: #131313;
-    --link-color: #3b63fb;
+    --light-color: var(--merkle-light-grey);
+    --dark-color: var(--merkle-dark-grey);
+    --text-color: var(--merkle-black);
+    --link-color: var(--merkle-blue-sky);
     --link-hover-color: #1d3ecf;
     
     /* Merkle Colors Section */
@@ -226,6 +226,11 @@ button {
 }
 
 /* links */
+a {
+    position: relative;
+    text-decoration: none;
+}
+
 a:any-link {
     color: var(--link-color);
     text-decoration: none;
@@ -255,7 +260,7 @@ a:any-link:hover::after {
 
 a:hover {
     color: var(--link-hover-color);
-    text-decoration: underline;
+    text-decoration: none;
 }
 
 /* buttons */
