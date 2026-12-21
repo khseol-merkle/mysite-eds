@@ -84,6 +84,13 @@ function decorateButtons(main) {
 		const p = a.closest('p');
 		const text = a.textContent.trim();
 
+		// adding a span element to the link text to increase styling flexibility
+		// wrap the button text in a span for styling hooks
+		const textSpan = document.createElement('span');
+		textSpan.className = 'cta-text';
+		textSpan.append(...a.childNodes);
+		a.append(textSpan);
+
 		// quick structural checks
 		if (a.querySelector('img') || p.textContent.trim() !== text) return;
 
