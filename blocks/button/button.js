@@ -29,6 +29,7 @@ export function decorateButtons(main) {
 		// wrap the button text in a span for styling hooks
 		const textSpan = document.createElement('span');
 		textSpan.className = 'cta-text';
+		textSpan.dataset.animationText = text;
 		textSpan.append(...a.childNodes);
 		a.append(textSpan);
 
